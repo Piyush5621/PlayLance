@@ -20,7 +20,7 @@ const DashboardLayout = ({ children }) => {
   const { unreadCount } = useNotification();
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-slate-950 flex flex-col md:flex-row text-slate-900 dark:text-slate-100 transition-colors duration-200">
+    <div className="min-h-screen bg-[#FAF9F6] dark:bg-zinc-950 flex flex-col md:flex-row text-zinc-900 dark:text-zinc-100 transition-colors duration-200">
       {/* Desktop Sidebar */}
       <div className="hidden md:block md:w-64 md:shrink-0 sticky top-0 h-screen">
         <Sidebar />
@@ -42,7 +42,7 @@ const DashboardLayout = ({ children }) => {
       {/* Main Workspace Column */}
       <div className="flex-1 flex flex-col min-w-0 h-screen overflow-y-auto">
         {/* Top Header */}
-        <header className="sticky top-0 z-30 h-16 bg-white/90 dark:bg-slate-900/90 border-b border-slate-200 dark:border-slate-800 px-4 sm:px-6 flex items-center justify-between shadow-xs dark:shadow-md transition-colors duration-200">
+        <header className="sticky top-0 z-30 h-16 bg-[#FAF9F6]/90 dark:bg-zinc-950/90 backdrop-blur-md border-b border-stone-200 dark:border-zinc-800 px-4 sm:px-6 flex items-center justify-between transition-colors duration-200">
           <div className="flex items-center gap-3">
             <button
               onClick={() => setMobileSidebarOpen(true)}
@@ -54,10 +54,10 @@ const DashboardLayout = ({ children }) => {
               </svg>
             </button>
             <div className="flex items-center gap-2">
-              <span className="text-xs sm:text-sm font-semibold text-slate-500 dark:text-slate-400">PayLance Marketplace</span>
-              <span className="text-slate-400 dark:text-slate-600">/</span>
-              <span className="text-xs sm:text-sm font-bold text-slate-900 dark:text-slate-100">
-                {user?.role === 'client' ? 'Client Workspace' : 'Freelancer Workspace'}
+              <span className="text-xs sm:text-sm font-semibold text-zinc-500 dark:text-zinc-400">PlayLance</span>
+              <span className="text-zinc-400 dark:text-zinc-600">/</span>
+              <span className="text-xs sm:text-sm font-bold text-zinc-900 dark:text-zinc-100">
+                {user?.role === 'client' ? 'Client Auction Desk' : 'Freelancer Bid Desk'}
               </span>
             </div>
           </div>

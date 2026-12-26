@@ -320,59 +320,80 @@ const ProjectDetails = () => {
     project.acceptedApplication?.bidAmount || project.currentLowestBid || project.budget;
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8 text-slate-900 dark:text-slate-100">
-      {/* Breadcrumb */}
-      <div className="flex items-center justify-between text-xs font-semibold text-slate-500 dark:text-slate-400">
-        <Link to="/projects" className="hover:text-emerald-500 transition-colors">
-          ← Back to Live Auctions
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6 text-zinc-900 dark:text-zinc-100">
+      {/* Top Breadcrumb */}
+      <div className="flex items-center justify-between text-xs font-bold text-zinc-500 dark:text-zinc-400">
+        <Link to="/projects" className="hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors">
+          ← Back to Auction Floor
         </Link>
         {isOwner && (
-          <Link to={`/projects/${project._id}/edit`} className="text-cyan-500 hover:underline">
+          <Link to={`/projects/${project._id}/edit`} className="text-indigo-600 dark:text-indigo-400 hover:underline">
             Edit Listing
           </Link>
         )}
       </div>
 
+      {/* Full-Width Auction Trading Banner */}
+      <div className="rounded-2xl bg-zinc-950 text-white border border-zinc-800 p-6 sm:p-8 space-y-6">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center gap-2">
+            <AuctionTypeBadge type={project.auctionType} />
+            <span className="px-2.5 py-1 rounded-lg text-xs font-bold bg-zinc-800 text-zinc-200">
+              {project.category}
+            </span>
+            <span className="px-2.5 py-1 rounded-full text-xs font-bold uppercase bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">
+              {project.status}
+            </span>
+          </div>
+          <AuctionTimer endDate={project.biddingEndDate} status={project.status} />
+        </div>
+
+        <h1 className="text-2xl sm:text-4xl font-black tracking-tight leading-tight">
+          {project.title}
+        </h1>
+
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 pt-4 border-t border-zinc-800">
+          <div>
+            <div className="text-[11px] font-bold uppercase tracking-wider text-zinc-400">Max Budget</div>
+            <div className="text-xl font-black mt-0.5">${(project.budget || 0).toLocaleString()}</div>
+          </div>
+          <div>
+            <div className="text-[11px] font-bold uppercase tracking-wider text-zinc-400">
+              {project.status === 'open' ? 'Lowest Bid' : 'Winning Bid'}
+            </div>
+            <div className="text-xl font-black text-indigo-400 mt-0.5">
+              {isSealed
+                ? 'Sealed'
+                : project.currentLowestBid
+                ? `$${project.currentLowestBid.toLocaleString()}`
+                : 'No bids'}
+            </div>
+          </div>
+          <div>
+            <div className="text-[11px] font-bold uppercase tracking-wider text-zinc-400">Total Bids</div>
+            <div className="text-xl font-black mt-0.5">{leaderboard.length}</div>
+          </div>
+          <div>
+            <div className="text-[11px] font-bold uppercase tracking-wider text-zinc-400">Delivery Due</div>
+            <div className="text-base font-bold mt-1">{new Date(project.deadline).toLocaleDateString()}</div>
+          </div>
+        </div>
+      </div>
+
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-        {/* Left 2 Columns: Project Info + Live Bid Leaderboard + Reviews */}
+        {/* Left 2 Columns: Scope + Live Bid Leaderboard + Reviews */}
         <div className="lg:col-span-2 space-y-6">
-          {/* Header Card */}
-          <div className="bg-white dark:bg-slate-900/80 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 sm:p-8 space-y-5">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <div className="flex flex-wrap items-center gap-2">
-                <AuctionTypeBadge type={project.auctionType} />
-                <span className="px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">
-                  {project.category}
-                </span>
-                <span className="px-2.5 py-1 rounded-full text-xs font-bold uppercase bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
-                  {project.status}
-                </span>
-              </div>
-              <AuctionTimer endDate={project.biddingEndDate} status={project.status} />
+          <div className="bg-white dark:bg-zinc-900 rounded-2xl border border-stone-200 dark:border-zinc-800 p-6 sm:p-7 space-y-4">
+            <div className="flex items-center justify-between text-xs text-zinc-500 dark:text-zinc-400 font-semibold">
+              <span>Posted by <strong className="text-zinc-900 dark:text-white">{project.client?.name || 'Client'}</strong></span>
+              <span>Min Bid Step: <strong>${project.minBidIncrement || 5}</strong></span>
             </div>
 
-            <h1 className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white leading-tight">
-              {project.title}
-            </h1>
-
-            <div className="flex flex-wrap items-center gap-4 text-xs text-slate-500 dark:text-slate-400 font-medium">
-              <span>
-                Posted by <strong className="text-slate-800 dark:text-slate-200">{project.client?.name || 'Client'}</strong>
-              </span>
-              <span>•</span>
-              <span>
-                Delivery Deadline:{' '}
-                <strong className="text-slate-800 dark:text-slate-200">
-                  {new Date(project.deadline).toLocaleDateString()}
-                </strong>
-              </span>
-            </div>
-
-            <div className="pt-2 border-t border-slate-200 dark:border-slate-800">
-              <h2 className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">
+            <div className="pt-2 border-t border-stone-200 dark:border-zinc-800">
+              <h2 className="text-xs font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 mb-2">
                 Scope &amp; Requirements
               </h2>
-              <p className="text-sm text-slate-700 dark:text-slate-300 whitespace-pre-line leading-relaxed">
+              <p className="text-sm text-zinc-700 dark:text-zinc-300 whitespace-pre-line leading-relaxed">
                 {project.description}
               </p>
             </div>
@@ -382,7 +403,7 @@ const ProjectDetails = () => {
                 {project.skills.map((skill, idx) => (
                   <span
                     key={idx}
-                    className="px-3 py-1 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700"
+                    className="px-3 py-1 rounded-lg text-xs font-semibold bg-stone-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 border border-stone-200 dark:border-zinc-700"
                   >
                     {skill}
                   </span>

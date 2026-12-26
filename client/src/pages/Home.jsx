@@ -1,8 +1,11 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
+import { Gavel, Lock, Tag, ArrowRight, ShieldCheck, TrendingDown, Users } from 'lucide-react';
 import api from '../services/api';
 import Button from '../components/Button';
 import ProjectCard from '../components/ProjectCard';
+import AuctionTimer from '../components/AuctionTimer';
+import AuctionTypeBadge from '../components/AuctionTypeBadge';
 
 const Home = () => {
   const [featuredProjects, setFeaturedProjects] = useState([]);
@@ -12,9 +15,9 @@ const Home = () => {
     const fetchFeaturedProjects = async () => {
       try {
         setLoading(true);
-        const res = await api.get('/projects');
+        const res = await api.get('/projects?sort=endingSoon');
         if (res.data && res.data.success) {
-          setFeaturedProjects((res.data.projects || []).slice(0, 3));
+          setFeaturedProjects(res.data.projects || []);
         }
       } catch (err) {
         console.error('Error fetching featured projects for Home:', err);
@@ -22,165 +25,219 @@ const Home = () => {
         setLoading(false);
       }
     };
-
     fetchFeaturedProjects();
   }, []);
 
-  const steps = [
+  const spotlight = featuredProjects.find((p) => p.status === 'open') || featuredProjects[0];
+
+  const auctionModes = [
     {
-      step: '01',
-      title: 'Post a Project or Browse Jobs',
-      description: 'Clients post requirements with custom budgets. Freelancers discover curated projects tailored to their core technical stack.',
-      icon: (
-        <svg className="w-6 h-6 text-emerald-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
-        </svg>
-      ),
+      icon: Gavel,
+      title: 'Reverse Auctions',
+      badge: 'Most Popular',
+      desc: 'Freelancers compete openly by lowering their bids in real time. You see the lowest bid and fastest delivery.',
+      accent: 'text-indigo-600 dark:text-indigo-400 bg-indigo-500/10',
     },
     {
-      step: '02',
-      title: 'Review Proposals & Collaborate',
-      description: 'Evaluate competitive bids, review verified portfolio scores, and chat in real-time to align on project milestones.',
-      icon: (
-        <svg className="w-6 h-6 text-cyan-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
-        </svg>
-      ),
+      icon: Lock,
+      title: 'Sealed-Bid Tenders',
+      badge: 'Private Quotes',
+      desc: 'Competitor bid amounts stay hidden until you award the contract — ideal for confidential or high-value scopes.',
+      accent: 'text-orange-600 dark:text-orange-400 bg-orange-500/10',
     },
     {
-      step: '03',
-      title: 'Pay Securely on Completion',
-      description: 'Funds are protected in PayLance escrow. Release payments only when milestones are completed to your full satisfaction.',
-      icon: (
-        <svg className="w-6 h-6 text-purple-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
-        </svg>
-      ),
+      icon: Tag,
+      title: 'Fixed-Price Contracts',
+      badge: 'Direct Hire',
+      desc: 'Publish a set target budget and review tailored proposals from vetted specialists ready to start.',
+      accent: 'text-emerald-600 dark:text-emerald-400 bg-emerald-500/10',
     },
   ];
 
   return (
-    <div className="space-y-16 lg:space-y-24 pb-16 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100">
-      {/* Hero Section */}
-      <section className="relative overflow-hidden bg-gradient-to-b from-slate-100 via-white to-slate-100 dark:from-slate-950 dark:via-slate-900 dark:to-slate-950 py-20 lg:py-28 px-4 sm:px-6 lg:px-8 border-b border-slate-200 dark:border-slate-800/80">
-        <div className="max-w-4xl mx-auto text-center space-y-8">
-          <h1 className="text-4xl sm:text-5xl lg:text-6xl font-black tracking-tight text-slate-900 dark:text-white leading-[1.15]">
-            Find Work. Hire Talent. <br />
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-emerald-500 via-cyan-500 to-purple-500 dark:from-emerald-400 dark:via-cyan-400 dark:to-purple-400">
-              Get Things Done.
-            </span>
-          </h1>
+    <div className="pb-20 space-y-20 bg-[#FAF9F6] dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100">
+      {/* Asymmetric Editorial Split Hero */}
+      <section className="border-b border-stone-200 dark:border-zinc-800 bg-gradient-to-br from-[#FAF9F6] via-stone-100/60 to-indigo-50/40 dark:from-zinc-950 dark:via-zinc-950 dark:to-indigo-950/20">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 lg:py-24">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+            {/* Left Editorial Column */}
+            <div className="lg:col-span-7 space-y-7">
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900">
+                <span className="w-2 h-2 rounded-full bg-orange-500 animate-pulse" />
+                Live Freelance Auction Exchange
+              </div>
 
-          <p className="text-lg sm:text-xl text-slate-600 dark:text-slate-300 max-w-2xl mx-auto font-medium leading-relaxed">
-            PlayLance is the live freelance auction &amp; bidding marketplace. Launch reverse auctions, compare competitive bids in real time, and pay securely through escrow.
-          </p>
+              <h1 className="text-4xl sm:text-5xl lg:text-6xl font-black tracking-tight text-zinc-950 dark:text-white leading-[1.08]">
+                Where Talent Competes.{' '}
+                <span className="text-indigo-600 dark:text-indigo-400">
+                  You Win the Best Bid.
+                </span>
+              </h1>
 
-          <div className="flex flex-col sm:flex-row items-center justify-center gap-4 pt-2">
-            <Link to="/projects" className="w-full sm:w-auto">
-              <Button size="lg" variant="primary" className="w-full sm:w-auto px-8">
-                Browse Live Auctions
-              </Button>
-            </Link>
-            <Link to="/post-project" className="w-full sm:w-auto">
-              <Button size="lg" variant="secondary" className="w-full sm:w-auto px-8">
-                Launch an Auction
-              </Button>
-            </Link>
-          </div>
+              <p className="text-base sm:text-lg text-zinc-600 dark:text-zinc-400 max-w-xl leading-relaxed">
+                Launch reverse auctions or sealed-bid tenders in seconds. Watch verified freelancers compete on price and delivery speed — all protected by PlayLance Escrow.
+              </p>
 
-          <div className="pt-8 flex flex-wrap items-center justify-center gap-8 text-xs text-slate-500 dark:text-slate-400 font-semibold">
-            <div className="flex items-center gap-2">
-              <span className="text-emerald-500 dark:text-emerald-400 font-bold text-base">✓</span> Zero Upfront Fees
-            </div>
-            <div className="flex items-center gap-2">
-              <span className="text-emerald-500 dark:text-emerald-400 font-bold text-base">✓</span> Verified Escrow Protection
-            </div>
-            <div className="flex items-center gap-2">
-              <span className="text-emerald-500 dark:text-emerald-400 font-bold text-base">✓</span> Top 1% Global Talent
-            </div>
-          </div>
-        </div>
-      </section>
+              <div className="flex flex-wrap items-center gap-3 pt-1">
+                <Link to="/projects">
+                  <Button size="lg" variant="primary">
+                    Explore Live Auctions
+                    <ArrowRight className="w-4 h-4" />
+                  </Button>
+                </Link>
+                <Link to="/post-project">
+                  <Button size="lg" variant="outline">
+                    Launch an Auction
+                  </Button>
+                </Link>
+              </div>
 
-      {/* How It Works Section */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="text-center max-w-2xl mx-auto mb-12">
-          <span className="text-xs uppercase tracking-wider font-bold text-emerald-600 dark:text-emerald-400">
-            Simple Process
-          </span>
-          <h2 className="mt-2 text-3xl font-black text-slate-900 dark:text-white sm:text-4xl">
-            How PlayLance Auctions Work
-          </h2>
-          <p className="mt-3 text-slate-500 dark:text-slate-400 text-sm sm:text-base">
-            From initial project posting to final milestone release, our platform ensures trust at every single step.
-          </p>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-          {steps.map((item) => (
-            <div
-              key={item.step}
-              className="bg-white dark:bg-slate-900/80 rounded-2xl p-6 sm:p-8 border border-slate-200 dark:border-slate-800 shadow-md relative flex flex-col justify-between hover:border-slate-300 dark:hover:border-slate-700 transition-all duration-200"
-            >
-              <div>
-                <div className="flex items-center justify-between mb-6">
-                  <div className="w-12 h-12 rounded-xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center border border-slate-200 dark:border-slate-700">
-                    <div>
-                      {item.icon}
-                    </div>
-                  </div>
-                  <span className="text-3xl font-black text-slate-300 dark:text-slate-700">
-                    {item.step}
-                  </span>
+              {/* 3 Crisp Metric Blocks */}
+              <div className="grid grid-cols-3 gap-4 pt-6 border-t border-stone-200 dark:border-zinc-800 max-w-lg">
+                <div>
+                  <div className="text-2xl font-black text-zinc-950 dark:text-white">3 Modes</div>
+                  <div className="text-xs text-zinc-500 dark:text-zinc-400 font-medium">Reverse, Sealed, Fixed</div>
                 </div>
-                <h3 className="text-xl font-bold text-slate-900 dark:text-white mb-2">
-                  {item.title}
-                </h3>
-                <p className="text-slate-600 dark:text-slate-400 text-sm leading-relaxed">
-                  {item.description}
-                </p>
+                <div>
+                  <div className="text-2xl font-black text-indigo-600 dark:text-indigo-400">0% Fee</div>
+                  <div className="text-xs text-zinc-500 dark:text-zinc-400 font-medium">Direct Bid Pricing</div>
+                </div>
+                <div>
+                  <div className="text-2xl font-black text-emerald-600 dark:text-emerald-400">Escrow</div>
+                  <div className="text-xs text-zinc-500 dark:text-zinc-400 font-medium">Milestone Release</div>
+                </div>
               </div>
             </div>
-          ))}
+
+            {/* Right Featured Auction Spotlight Card */}
+            <div className="lg:col-span-5">
+              {spotlight ? (
+                <div className="rounded-2xl bg-white dark:bg-zinc-900 border border-stone-200 dark:border-zinc-800 shadow-xl shadow-stone-900/5 dark:shadow-black/40 p-6 sm:p-7 space-y-5">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-[11px] font-black uppercase tracking-widest text-orange-600 dark:text-orange-400">
+                      Featured Auction
+                    </span>
+                    <AuctionTimer endDate={spotlight.biddingEndDate} status={spotlight.status} compact />
+                  </div>
+
+                  <div className="space-y-2">
+                    <div className="flex items-center gap-2">
+                      <AuctionTypeBadge type={spotlight.auctionType} compact />
+                      <span className="text-xs font-semibold text-zinc-500 dark:text-zinc-400">
+                        {spotlight.category}
+                      </span>
+                    </div>
+                    <h3 className="text-xl font-black text-zinc-950 dark:text-white leading-snug">
+                      {spotlight.title}
+                    </h3>
+                    <p className="text-xs text-zinc-600 dark:text-zinc-400 line-clamp-2 leading-relaxed">
+                      {spotlight.description}
+                    </p>
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-3 p-4 rounded-xl bg-stone-100/80 dark:bg-zinc-950 border border-stone-200 dark:border-zinc-800">
+                    <div>
+                      <div className="text-[10px] font-bold uppercase tracking-wider text-zinc-500">
+                        {spotlight.currentLowestBid ? 'Current Lowest Bid' : 'Max Budget'}
+                      </div>
+                      <div className="text-2xl font-black text-indigo-600 dark:text-indigo-400 mt-0.5">
+                        ${(spotlight.currentLowestBid || spotlight.budget || 0).toLocaleString()}
+                      </div>
+                    </div>
+                    <div className="text-right">
+                      <div className="text-[10px] font-bold uppercase tracking-wider text-zinc-500">
+                        Competition
+                      </div>
+                      <div className="text-sm font-bold text-zinc-900 dark:text-white mt-1.5 inline-flex items-center gap-1">
+                        <Users className="w-4 h-4 text-orange-500" />
+                        {spotlight.bidCount || 0} Bids
+                      </div>
+                    </div>
+                  </div>
+
+                  <Link to={`/projects/${spotlight._id}`} className="block">
+                    <Button variant="secondary" size="lg" className="w-full">
+                      Enter Live Bid Room
+                      <ArrowRight className="w-4 h-4" />
+                    </Button>
+                  </Link>
+                </div>
+              ) : (
+                <div className="rounded-2xl bg-white dark:bg-zinc-900 border border-stone-200 dark:border-zinc-800 p-8 text-center space-y-3">
+                  <ShieldCheck className="w-10 h-10 text-indigo-600 mx-auto" />
+                  <h3 className="font-black text-lg">Escrow-Protected Bidding</h3>
+                  <p className="text-xs text-zinc-500 dark:text-zinc-400">
+                    Launch your first project auction to start receiving competitive bids.
+                  </p>
+                </div>
+              )}
+            </div>
+          </div>
         </div>
       </section>
 
-      {/* Featured Projects Section */}
+      {/* Auction Formats Bento Strip */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex flex-col sm:flex-row items-start sm:items-end justify-between gap-4 mb-8">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
           <div>
-            <span className="text-xs uppercase tracking-wider font-bold text-emerald-600 dark:text-emerald-400">
-              Active Opportunities
+            <span className="text-xs font-black uppercase tracking-widest text-indigo-600 dark:text-indigo-400">
+              Auction Mechanics
             </span>
-            <h2 className="mt-1 text-2xl sm:text-3xl font-black text-slate-900 dark:text-white">
-              Featured Projects
+            <h2 className="text-2xl sm:text-3xl font-black text-zinc-950 dark:text-white mt-1">
+              Three Ways to Run Your Project
             </h2>
-            <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
-              Explore hand-picked, verified opportunities ready for proposals today.
-            </p>
+          </div>
+          <Link to="/projects" className="text-xs font-bold text-indigo-600 dark:text-indigo-400 hover:underline">
+            View all open listings →
+          </Link>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          {auctionModes.map((mode) => {
+            const Icon = mode.icon;
+            return (
+              <div
+                key={mode.title}
+                className="rounded-2xl bg-white dark:bg-zinc-900 border border-stone-200 dark:border-zinc-800 p-6 space-y-4 hover:border-indigo-500/40 transition-colors"
+              >
+                <div className="flex items-center justify-between">
+                  <span className={`w-10 h-10 rounded-xl flex items-center justify-center ${mode.accent}`}>
+                    <Icon className="w-5 h-5" />
+                  </span>
+                  <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-stone-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300">
+                    {mode.badge}
+                  </span>
+                </div>
+                <h3 className="text-lg font-extrabold text-zinc-950 dark:text-white">{mode.title}</h3>
+                <p className="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed">{mode.desc}</p>
+              </div>
+            );
+          })}
+        </div>
+      </section>
+
+      {/* Active Auctions Grid */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="flex items-center justify-between mb-6">
+          <div>
+            <span className="text-xs font-black uppercase tracking-widest text-orange-600 dark:text-orange-400">
+              Ending Soonest
+            </span>
+            <h2 className="text-2xl font-black text-zinc-950 dark:text-white mt-1">
+              Active Auctions on the Floor
+            </h2>
           </div>
           <Link to="/projects">
-            <Button variant="outline" size="sm">
-              View All Projects →
-            </Button>
+            <Button size="sm" variant="outline">Browse All</Button>
           </Link>
         </div>
 
         {loading ? (
-          <div className="p-12 text-center text-slate-500 dark:text-slate-400 font-medium">
-            Loading featured projects...
-          </div>
-        ) : featuredProjects.length === 0 ? (
-          <div className="p-12 bg-white dark:bg-slate-900/80 rounded-2xl border border-slate-200 dark:border-slate-800 text-center space-y-2 shadow-sm">
-            <p className="text-lg font-bold text-slate-900 dark:text-white">
-              No projects available yet.
-            </p>
-            <p className="text-xs text-slate-500 dark:text-slate-400">Check back soon or post a new project!</p>
-          </div>
+          <div className="p-12 text-center text-sm text-zinc-500">Loading live auctions...</div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {featuredProjects.map((project) => (
-              <ProjectCard key={project._id || project.id} project={project} />
+            {featuredProjects.slice(0, 3).map((p) => (
+              <ProjectCard key={p._id} project={p} />
             ))}
           </div>
         )}
@@ -190,4 +247,3 @@ const Home = () => {
 };
 
 export default Home;
-

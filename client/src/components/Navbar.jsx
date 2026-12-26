@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
 import toast from 'react-hot-toast';
+import { Gavel, Menu, X, Plus, Bell } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import Button from './Button';
 import ThemeToggle from './ThemeToggle';
@@ -29,193 +30,188 @@ const Navbar = () => {
   const isFreelancer = user?.role === 'freelancer';
 
   const navLinks = [
-    { name: 'Home', path: '/' },
-    { name: 'Find Projects', path: '/projects' },
-    ...(isFreelancer
-      ? [{ name: 'My Applications', path: '/applications' }]
-      : [{ name: 'My Projects', path: '/my-projects' }]),
-    { name: 'Dashboard', path: '/dashboard' },
-    { name: 'Messages', path: '/messages' },
-    { name: 'Notifications', path: '/notifications' },
+    { name: 'Overview', path: '/' },
+    { name: 'Auctions', path: '/projects' },
+    ...(user
+      ? [
+          { name: 'Desk', path: '/dashboard' },
+          isFreelancer
+            ? { name: 'My Bids', path: '/applications' }
+            : { name: 'My Listings', path: '/my-projects' },
+          { name: 'Messages', path: '/messages' },
+        ]
+      : []),
   ];
 
   return (
-    <header className="sticky top-0 z-40 w-full border-b border-slate-200 dark:border-slate-800/80 bg-white/90 dark:bg-slate-950/90 backdrop-blur-md shadow-xs dark:shadow-lg dark:shadow-black/20 transition-colors duration-200">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex h-16 items-center justify-between">
-          {/* Brand Logo */}
-          <Link to="/" className="flex items-center gap-2.5 group">
-            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-tr from-emerald-500 to-cyan-500 text-slate-950 font-extrabold text-xl shadow-md shadow-emerald-500/20 group-hover:scale-105 transition-transform">
-              P
+    <header className="sticky top-0 z-40 w-full transition-colors duration-200">
+      {/* Live Auction Ticker Strip */}
+      <div className="bg-zinc-950 text-zinc-200 border-b border-zinc-800 text-[11px] font-semibold">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-8 flex items-center justify-between">
+          <div className="flex items-center gap-4 overflow-x-auto whitespace-nowrap">
+            <span className="inline-flex items-center gap-1.5 text-orange-400 font-bold tracking-wider uppercase">
+              <span className="w-2 h-2 rounded-full bg-orange-500 animate-pulse" />
+              Live Bidding Floor
             </span>
-            <div className="flex items-center">
-              <span className="text-xl font-extrabold tracking-tight text-slate-900 dark:text-white">
-                Play<span className="text-emerald-500 dark:text-emerald-400">Lance</span>
-              </span>
-            </div>
-          </Link>
-
-          {/* Desktop Navigation Links */}
-          <nav className="hidden md:flex items-center space-x-1 lg:space-x-2">
-            {navLinks.map((link) => (
-              <NavLink
-                key={link.path}
-                to={link.path}
-                className={({ isActive }) =>
-                  `px-3 py-2 rounded-lg text-sm font-semibold transition-colors cursor-pointer ${
-                    isActive
-                      ? 'text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 border border-emerald-500/20'
-                      : 'text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-900'
-                  }`
-                }
-              >
-                {link.name}
-              </NavLink>
-            ))}
-          </nav>
-
-          {/* Action Buttons */}
-          <div className="hidden md:flex items-center gap-3">
-            {/* Day/Night Theme Toggle */}
-            <ThemeToggle />
-
-            {/* HIDE Post a Project button for Freelancers */}
-            {!isFreelancer && (
-              <Link to="/post-project">
-                <Button size="sm" variant="primary">
-                  + Post Project
-                </Button>
-              </Link>
-            )}
-
-            {user ? (
-              <>
-                <Link
-                  to="/profile"
-                  className="flex items-center gap-2 px-3 py-1.5 rounded-lg text-sm font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-900 transition-colors cursor-pointer border border-slate-200 dark:border-slate-800"
-                >
-                  <span className="w-8 h-8 rounded-full bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 flex items-center justify-center font-bold text-xs">
-                    {getInitials(user.name)}
-                  </span>
-                  <span className="max-w-[120px] truncate">{user.name || 'User'}</span>
-                </Link>
-                <Button
-                  size="sm"
-                  variant="ghost"
-                  onClick={handleLogout}
-                  className="text-rose-600 dark:text-rose-400 hover:text-rose-700 dark:hover:text-rose-300 hover:bg-rose-500/10"
-                >
-                  Logout
-                </Button>
-              </>
-            ) : (
-              <>
-                <Link to="/login">
-                  <Button size="sm" variant="ghost">
-                    Sign In
-                  </Button>
-                </Link>
-                <Link to="/signup">
-                  <Button size="sm" variant="primary">
-                    Sign Up
-                  </Button>
-                </Link>
-              </>
-            )}
+            <span className="text-zinc-600 hidden sm:inline">|</span>
+            <span className="hidden sm:inline text-zinc-400">Reverse Auctions • Sealed Tenders • Protected Escrow</span>
           </div>
-
-          {/* Mobile Menu & Theme Toggle */}
-          <div className="flex md:hidden items-center gap-2">
-            <ThemeToggle />
-            <button
-              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="p-2 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-900 focus:outline-none cursor-pointer"
-              aria-label="Toggle menu"
-            >
-              <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                {mobileMenuOpen ? (
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-                ) : (
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
-                )}
-              </svg>
-            </button>
+          <div className="hidden md:flex items-center gap-3 text-zinc-400">
+            <span>0% Platform Fee</span>
+            <span>•</span>
+            <span className="text-emerald-400 font-bold">Escrow Active</span>
           </div>
         </div>
       </div>
 
-      {/* Mobile Drawer */}
-      {mobileMenuOpen && (
-        <div className="md:hidden border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 px-4 pt-3 pb-6 space-y-3 shadow-xl">
-          <div className="space-y-1">
+      {/* Main Command Bar */}
+      <div className="bg-[#FAF9F6]/90 dark:bg-zinc-950/90 backdrop-blur-md border-b border-stone-200 dark:border-zinc-800">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex h-16 items-center justify-between gap-4">
+            {/* Brand */}
+            <Link to="/" className="flex items-center gap-2.5 group shrink-0">
+              <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-zinc-950 dark:bg-indigo-600 text-white shadow-sm group-hover:scale-105 transition-transform">
+                <Gavel className="w-4 h-4" />
+              </span>
+              <div className="flex flex-col leading-none">
+                <span className="text-lg font-black tracking-tight text-zinc-900 dark:text-white">
+                  Play<span className="text-indigo-600 dark:text-indigo-400">Lance</span>
+                </span>
+                <span className="text-[9px] font-bold uppercase tracking-widest text-zinc-500 dark:text-zinc-400">
+                  Auction House
+                </span>
+              </div>
+            </Link>
+
+            {/* Centered Segmented Nav */}
+            <nav className="hidden md:flex items-center bg-stone-200/70 dark:bg-zinc-900 p-1 rounded-xl border border-stone-300/70 dark:border-zinc-800">
+              {navLinks.map((link) => (
+                <NavLink
+                  key={link.path}
+                  to={link.path}
+                  className={({ isActive }) =>
+                    `px-3.5 py-1.5 rounded-lg text-xs font-bold tracking-wide transition-all ${
+                      isActive
+                        ? 'bg-white dark:bg-zinc-800 text-zinc-950 dark:text-white shadow-xs'
+                        : 'text-zinc-600 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-white'
+                    }`
+                  }
+                >
+                  {link.name}
+                </NavLink>
+              ))}
+            </nav>
+
+            {/* Right Controls */}
+            <div className="hidden md:flex items-center gap-2.5">
+              <ThemeToggle />
+
+              {user && (
+                <Link
+                  to="/notifications"
+                  className="p-2 rounded-lg text-zinc-600 dark:text-zinc-300 hover:bg-stone-200/60 dark:hover:bg-zinc-800 transition-colors"
+                  title="Notifications"
+                >
+                  <Bell className="w-4 h-4" />
+                </Link>
+              )}
+
+              {!isFreelancer && (
+                <Link to="/post-project">
+                  <Button size="sm" variant="primary">
+                    <Plus className="w-3.5 h-3.5" />
+                    Launch Auction
+                  </Button>
+                </Link>
+              )}
+
+              {user ? (
+                <div className="flex items-center gap-2">
+                  <Link
+                    to="/profile"
+                    className="flex items-center gap-2 pl-1.5 pr-3 py-1 rounded-lg border border-stone-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 hover:border-indigo-500 transition-colors"
+                  >
+                    <span className="w-7 h-7 rounded-md bg-indigo-600 text-white flex items-center justify-center font-bold text-xs">
+                      {getInitials(user.name)}
+                    </span>
+                    <span className="text-xs font-bold text-zinc-800 dark:text-zinc-100 max-w-[100px] truncate">
+                      {user.name}
+                    </span>
+                  </Link>
+                  <Button size="sm" variant="ghost" onClick={handleLogout}>
+                    Sign out
+                  </Button>
+                </div>
+              ) : (
+                <div className="flex items-center gap-2">
+                  <Link to="/login">
+                    <Button size="sm" variant="outline">Sign in</Button>
+                  </Link>
+                  <Link to="/signup">
+                    <Button size="sm" variant="secondary">Join Free</Button>
+                  </Link>
+                </div>
+              )}
+            </div>
+
+            {/* Mobile Menu Button */}
+            <div className="flex md:hidden items-center gap-2">
+              <ThemeToggle />
+              <button
+                onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+                className="p-2 rounded-lg text-zinc-700 dark:text-zinc-200 hover:bg-stone-200/70 dark:hover:bg-zinc-800"
+              >
+                {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+              </button>
+            </div>
+          </div>
+        </div>
+
+        {/* Mobile Drawer */}
+        {mobileMenuOpen && (
+          <div className="md:hidden border-t border-stone-200 dark:border-zinc-800 bg-[#FAF9F6] dark:bg-zinc-950 px-4 py-4 space-y-2">
             {navLinks.map((link) => (
               <NavLink
                 key={link.path}
                 to={link.path}
                 onClick={() => setMobileMenuOpen(false)}
                 className={({ isActive }) =>
-                  `block px-3 py-2 rounded-lg text-base font-semibold ${
+                  `block px-3 py-2 rounded-lg text-sm font-bold ${
                     isActive
-                      ? 'text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 border border-emerald-500/20'
-                      : 'text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-900'
+                      ? 'bg-indigo-600 text-white'
+                      : 'text-zinc-700 dark:text-zinc-300 hover:bg-stone-200/60 dark:hover:bg-zinc-900'
                   }`
                 }
               >
                 {link.name}
               </NavLink>
             ))}
-          </div>
-
-          <div className="pt-4 border-t border-slate-200 dark:border-slate-800 flex flex-col gap-2">
-            {!isFreelancer && (
-              <Link to="/post-project" onClick={() => setMobileMenuOpen(false)}>
-                <Button size="md" variant="primary" className="w-full">
-                  + Post Project
+            <div className="pt-3 border-t border-stone-200 dark:border-zinc-800 flex flex-col gap-2">
+              {!isFreelancer && (
+                <Link to="/post-project" onClick={() => setMobileMenuOpen(false)}>
+                  <Button size="sm" variant="primary" className="w-full">+ Launch Auction</Button>
+                </Link>
+              )}
+              {user ? (
+                <Button size="sm" variant="outline" className="w-full" onClick={handleLogout}>
+                  Sign out
                 </Button>
-              </Link>
-            )}
-
-            {user ? (
-              <div className="space-y-2 pt-2">
-                <Link
-                  to="/profile"
-                  onClick={() => setMobileMenuOpen(false)}
-                  className="flex items-center gap-2 px-3 py-2 text-sm font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-900 rounded-lg transition-colors border border-slate-200 dark:border-slate-800"
-                >
-                  <span className="w-8 h-8 rounded-full bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 flex items-center justify-center font-bold text-xs">
-                    {getInitials(user.name)}
-                  </span>
-                  <span>{user.name || 'User'}</span>
-                </Link>
-                <Button
-                  size="md"
-                  variant="ghost"
-                  onClick={handleLogout}
-                  className="w-full text-rose-600 dark:text-rose-400 border border-rose-500/20 hover:bg-rose-500/10"
-                >
-                  Logout
-                </Button>
-              </div>
-            ) : (
-              <div className="grid grid-cols-2 gap-2">
-                <Link to="/login" onClick={() => setMobileMenuOpen(false)}>
-                  <Button size="md" variant="outline" className="w-full">
-                    Sign In
-                  </Button>
-                </Link>
-                <Link to="/signup" onClick={() => setMobileMenuOpen(false)}>
-                  <Button size="md" variant="primary" className="w-full">
-                    Sign Up
-                  </Button>
-                </Link>
-              </div>
-            )}
+              ) : (
+                <div className="grid grid-cols-2 gap-2">
+                  <Link to="/login" onClick={() => setMobileMenuOpen(false)}>
+                    <Button size="sm" variant="outline" className="w-full">Sign in</Button>
+                  </Link>
+                  <Link to="/signup" onClick={() => setMobileMenuOpen(false)}>
+                    <Button size="sm" variant="secondary" className="w-full">Join Free</Button>
+                  </Link>
+                </div>
+              )}
+            </div>
           </div>
-        </div>
-      )}
+        )}
+      </div>
     </header>
   );
 };
 
 export default Navbar;
-
