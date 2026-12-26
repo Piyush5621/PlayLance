@@ -1,199 +1,110 @@
-# 🚀 PlayLance - Full-Stack Freelancing Platform
+# 🚀 PlayLance — Freelance Auction & Bidding Marketplace
 
-PlayLance is a modern, feature-rich MERN (MongoDB, Express, React, Node.js) stack freelancing marketplace that connects clients with skilled freelancers. From job posting and proposal submission to real-time messaging, Stripe-powered payments, and review systems, PlayLance offers a complete end-to-end platform for freelance collaboration.
+**PlayLance** is a full-stack **MERN** (MongoDB, Express, React, Node.js) freelance auction and bidding platform where clients launch project auctions and freelancers compete with live or sealed bids, backed by built-in escrow protection.
 
 ---
 
-## ✨ Features
+## ✨ Key Features
 
-- 🔐 **Authentication & Authorization**: Secure JWT authentication, password hashing with Bcrypt, role-based controls (Client vs. Freelancer), and password reset flows.
-- 💼 **Project Marketplace**: 
-  - Clients can post, edit, manage, and close projects specifying budgets, skills, deadlines, and project scope.
-  - Freelancers can browse, search, and filter available projects by category, skills, and budget range.
-- 📝 **Proposals & Bidding**:
-  - Freelancers submit detailed proposals with bid amounts, estimated timeline, and custom cover letters.
-  - Clients review applications, view freelancer profiles, and accept or reject proposals.
-- 💬 **In-App Messaging**: Interactive messaging system for seamless communication between clients and freelancers regarding project milestones and deliverables.
-- 💳 **Stripe Payments & Escrow**: Integrated Stripe Checkout for project payments, escrow holding, and transaction management.
-- ⭐ **Ratings & Reviews**: Post-project feedback system with 5-star ratings and written reviews to build platform reputation.
-- 📊 **Interactive Dashboard & Analytics**: Dynamic dashboards tailored for clients and freelancers showing active jobs, total earnings/spend, proposal status, and quick actions.
-- 🔔 **Notifications**: Real-time notifications for job applications, accepted proposals, messages, and payment updates.
+- **🔨 Multiple Auction Types**:
+  - **Reverse Auction**: Open competitive bidding where freelancers lower their bids to win.
+  - **Sealed Bid**: Competitor bid amounts remain private until the client awards the contract.
+  - **Fixed Price**: Standard freelance project listing with proposals.
+- **⏱️ Live Bid Room & Leaderboard**:
+  - Real-time ticking auction countdown timers (`Ending Soon` alerts & anti-sniping extensions).
+  - Freelancers can **revise / lower** existing bids with full bid history tracking and one-click undercut helpers.
+  - Automatic **Outbid** and **Auction Awarded** notifications.
+- **🛡️ Local Escrow & Payments**:
+  - Built-in **Local Escrow** mode (`PAYMENT_MODE=local`) for instant local testing without Stripe keys: *Award Bid → Fund Escrow (`$winningBid`) → Complete Work → Release Escrow*.
+  - Optional Stripe Checkout integration when `STRIPE_SECRET_KEY` is configured.
+- **💬 Messaging, Reviews & Dashboards**:
+  - Direct client–freelancer messaging linked from bid cards and project rooms.
+  - 5-star project reviews, role-based dashboards, and dark/light theme toggle.
 
 ---
 
 ## 🛠️ Tech Stack
 
-### **Frontend**
-- **Framework**: [React 18](https://react.dev/) + [Vite](https://vitejs.dev/)
-- **Styling**: [Tailwind CSS](https://tailwindcss.com/)
-- **Icons**: [Lucide React](https://lucide.dev/)
-- **Routing**: [React Router DOM v6](https://reactrouter.com/)
-- **HTTP Client**: [Axios](https://axios-http.com/)
-- **UI Notifications**: [React Hot Toast](https://react-hot-toast.com/)
-
-### **Backend**
-- **Runtime**: [Node.js](https://nodejs.org/) + [Express.js](https://expressjs.com/)
-- **Database**: [MongoDB](https://www.mongodb.com/) with [Mongoose ORM](https://mongoosejs.com/)
-- **Security**: [BcryptJS](https://github.com/dcodeIO/bcrypt.js) & [JSON Web Tokens (JWT)](https://jwt.io/)
-- **Payment Processing**: [Stripe API](https://stripe.com/)
-- **Development Tooling**: [Nodemon](https://nodemon.io/), `dotenv`, `cors`
+- **Frontend**: React 18, Vite, Tailwind CSS, React Router v6, Axios, Lucide React, React Hot Toast
+- **Backend**: Node.js, Express.js, Mongoose (MongoDB Atlas or local MongoDB / Docker), JWT, BcryptJS
 
 ---
 
-## 📁 Project Structure
-
-```text
-PlayLance/
-├── client/                     # Frontend React Application
-│   ├── src/
-│   │   ├── assets/             # Static graphics and branding assets
-│   │   ├── components/         # Reusable UI components (Navbar, Footer, Modals, Cards)
-│   │   ├── context/            # React context providers (AuthContext, Socket/Chat context)
-│   │   ├── layouts/            # Main application layouts
-│   │   ├── pages/              # Main route views
-│   │   │   ├── Home.jsx        # Landing page
-│   │   │   ├── Dashboard.jsx   # Client / Freelancer dashboard
-│   │   │   ├── Projects.jsx    # Browse project listings
-│   │   │   ├── ProjectDetails.jsx
-│   │   │   ├── PostProject.jsx # Create new project listing
-│   │   │   ├── Applications.jsx# Applications & proposal manager
-│   │   │   ├── Messages.jsx    # Messaging interface
-│   │   │   ├── Payments.jsx    # Payment history & escrow
-│   │   │   ├── Reviews.jsx     # Feedback & ratings
-│   │   │   ├── Profile.jsx     # User profile management
-│   │   │   └── ...
-│   │   ├── services/           # Axios API configuration & endpoints
-│   │   ├── App.jsx             # Routes & app wrapper
-│   │   ├── index.css           # Global Tailwind CSS entry
-│   │   └── main.jsx            # Application mount point
-│   ├── .env                    # Frontend environment variables
-│   ├── package.json            # Frontend dependencies
-│   ├── tailwind.config.js      # Tailwind CSS configuration
-│   └── vite.config.js          # Vite build config
-│
-└── server/                     # Backend Express API Server
-    ├── config/                 # Database connection & Stripe setup
-    ├── controllers/            # Logic handlers for business rules
-    ├── middleware/             # Auth middleware, validation, error handlers
-    ├── models/                 # Mongoose schemas (User, Project, Application, Message, Payment, Review, Notification)
-    ├── routes/                 # Express API routes
-    ├── utils/                  # Helper utilities (token generators, formatters)
-    ├── index.js                # Server entry point
-    ├── .env                    # Backend environment variables
-    └── package.json            # Backend dependencies
-```
-
----
-
-## ⚙️ Getting Started
+## ⚙️ How to Run Locally
 
 ### Prerequisites
+- **Node.js** v18+ and **npm** v9+
+- **MongoDB** (MongoDB Atlas URI, local MongoDB, or Docker via `docker compose up -d`)
 
-Ensure you have the following installed on your machine:
-- [Node.js](https://nodejs.org/) (v18.x or higher)
-- [npm](https://www.npmjs.com/) (v9.x or higher)
-- [MongoDB](https://www.mongodb.com/) (Local instance or [MongoDB Atlas](https://www.mongodb.com/cloud/atlas))
-- A [Stripe Account](https://stripe.com/) for test payment keys
-
----
-
-### Installation & Environment Setup
-
-#### 1. Backend Setup (`server/`)
-
-Navigate to the `server` directory and install dependencies:
-
+### 1. Install Dependencies
+From the project root (`PlayLance/`):
 ```bash
-cd server
-npm install
+npm run install:all
 ```
 
-Create a `.env` file in the `server/` directory:
+### 2. Configure Environment Variables
 
+Create `server/.env`:
 ```env
 PORT=5000
-MONGO_URI=your_mongodb_connection_string
-JWT_SECRET=your_jwt_secret_key
-STRIPE_SECRET_KEY=your_stripe_secret_key
-STRIPE_WEBHOOK_SECRET=your_stripe_webhook_secret
+MONGO_URI=your_mongodb_atlas_or_local_uri
+JWT_SECRET=playlance_local_dev_secret_key_2026
+CLIENT_URL=http://localhost:5173
+PAYMENT_MODE=local
 NODE_ENV=development
 ```
 
-Start the backend API in development mode (with Nodemon):
-
-```bash
-npm run dev
-```
-
-The API server will run at `http://localhost:5000`.
-
----
-
-#### 2. Frontend Setup (`client/`)
-
-Open a new terminal, navigate to the `client` directory and install dependencies:
-
-```bash
-cd client
-npm install
-```
-
-Create a `.env` file in the `client/` directory:
-
+Create `client/.env`:
 ```env
-VITE_API_BASE_URL=http://localhost:5000
+VITE_API_URL=http://localhost:5000/api
 ```
 
-Start the Vite development server:
+### 3. Seed Demo Data (Users & Live Auctions)
+```bash
+npm run seed
+```
 
+### 4. Start Both Servers
 ```bash
 npm run dev
 ```
-
-The React frontend will be available at `http://localhost:5173`.
-
----
-
-## 🔌 API Endpoints Summary
-
-| Endpoint Range | Router | Description |
-| :--- | :--- | :--- |
-| `/api/auth` | `authRoutes.js` | User Registration, Login, Current User profile, Password Reset |
-| `/api/users` | `userRoutes.js` | Update profile details, bio, skills, hourly rate, view public profiles |
-| `/api/projects` | `projectRoutes.js` | Create, fetch, filter, update, and delete job postings |
-| `/api/applications` | `applicationRoutes.js` | Submit proposals, view project proposals, accept/reject bids |
-| `/api/messages` | `messageRoutes.js` | Create conversations, fetch messages, send chat messages |
-| `/api/payments` | `paymentRoutes.js` | Stripe Checkout session creation, escrow release, payment history |
-| `/api/reviews` | `reviewRoutes.js` | Create reviews, fetch ratings for projects and freelancers |
-| `/api/notifications` | `notificationRoutes.js` | Fetch user alerts, mark notifications as read |
-| `/api/dashboard` | `dashboardRoutes.js` | Get role-specific dashboard metrics and activity overview |
+- **Frontend**: http://localhost:5173
+- **Backend API**: http://localhost:5000/api
 
 ---
 
-## 📜 Scripts Reference
+## 👤 Demo Accounts
 
-### Backend (`/server`)
-- `npm run dev`: Runs server with hot reloading via Nodemon.
-- `npm start`: Runs production server using standard Node.js.
+All seeded demo accounts use the password: **`password123`**
 
-### Frontend (`/client`)
-- `npm run dev`: Launches Vite dev server.
-- `npm run build`: Generates production-ready bundle.
-- `npm run preview`: Serves production build locally for testing.
-
----
-
-## 🤝 Contributing
-
-Contributions are welcome! If you'd like to improve PlayLance:
-1. Fork the repository.
-2. Create your feature branch (`git checkout -b feature/AmazingFeature`).
-3. Commit your changes (`git commit -m 'Add some AmazingFeature'`).
-4. Push to the branch (`git push origin feature/AmazingFeature`).
-5. Open a Pull Request.
+| Role | Name | Email | What You Can Test |
+| :--- | :--- | :--- | :--- |
+| **Client** | Alex Morgan | `client@playlance.dev` | Launch auctions, review bids, award contracts, fund & release escrow |
+| **Client** | Priya Nair | `priya@playlance.dev` | Manage sealed-bid & fixed-price listings |
+| **Freelancer** | Liam Chen | `freelancer1@playlance.dev` | Place bids, lower/revise bids, compete on leaderboards |
+| **Freelancer** | Sofia Rodriguez | `freelancer2@playlance.dev` | Compete in UI/UX & React auctions |
+| **Freelancer** | Marcus Vance | `freelancer3@playlance.dev` | Bid on AI & DevOps projects |
 
 ---
 
-## 📄 License
+## 🔌 Main API Endpoints
 
-This project is licensed under the [ISC License](LICENSE).
+| Endpoint Prefix | Purpose |
+| :--- | :--- |
+| `/api/auth` | Register, login, current user, password reset |
+| `/api/projects` | Create, filter, sort, update, complete, and view auction projects |
+| `/api/projects/:projectId/bids` | Public/sealed-safe live bid leaderboard |
+| `/api/applications` | Place bids, revise bids (`PUT /:id/bid`), award/reject (`PUT /:id/status`) |
+| `/api/payments` | Local escrow & Stripe checkout (`POST /create-checkout-session`), release (`PUT /:id/release`) |
+| `/api/messages` | Conversations and messages |
+| `/api/reviews` | Project ratings and feedback |
+| `/api/notifications` | Auction, outbid, and escrow alerts |
+| `/api/dashboard` | Role-specific metrics |
+
+---
+
+## 📜 Useful Scripts (Root)
+
+- `npm run dev` — Run backend (`5000`) and frontend (`5173`) concurrently
+- `npm run seed` — Reset & seed demo users and live auctions
+- `npm run install:all` — Install dependencies in `server/` and `client/`
