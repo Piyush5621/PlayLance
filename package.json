@@ -1,0 +1,16 @@
+{
+  "name": "playlance",
+  "version": "1.0.0",
+  "private": true,
+  "description": "PlayLance - MERN Freelance Auction & Bidding Marketplace",
+  "scripts": {
+    "dev": "concurrently \"npm --prefix server run dev\" \"npm --prefix client run dev\"",
+    "server": "npm --prefix server run dev",
+    "client": "npm --prefix client run dev",
+    "seed": "npm --prefix server run seed",
+    "install:all": "npm --prefix server install && npm --prefix client install"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2"
+  }
+}
